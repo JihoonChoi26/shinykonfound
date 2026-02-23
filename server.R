@@ -21,7 +21,7 @@ source("calculations-rir-itcv.R")
 source("calculations-pse.R")
 source("calculations-cop.R")
 source("calculations-log.R")
-
+source("calculations-corr-rir.R")
 
 ################################################################################
 ### Set up Shiny Server
@@ -525,7 +525,201 @@ server <- function(input, output, session) {
       )
     })
   
+  ################################################################################
+  ### GENERATE CORR_RIR RESULTS (LM)
+  ### Correlation-Based Robustness of Inference to Replacement (Linear Model)
+  ################################################################################
   
+  df_corr_rir_lm <- 
+    eventReactive(input$results_pg_corr_rir_lm, 
+                  get_corr_rir_results(input, model_type = "lm"))
+  
+  
+  ##############################################################################
+  ### GENERATE PRINTED OUTPUT AND SHOW CORR_RIR (LM) RESULTS
+  ##############################################################################
+  
+  observeEvent(input$results_pg_corr_rir_lm, {
+    
+    output$print_results1 <- renderText({
+      df_corr_rir_lm()$text
+    })
+    
+    output$fig_results <- renderPlot({
+      message <- df_corr_rir_lm()$plot_message
+      plot.new()
+      text(0.5, 0.5, message, cex = 1.5, col = "black", font = 1.8)
+    })
+    
+    output$print_results2 <- renderText({
+      paste(df_corr_rir_lm()$raw, collapse = "\n")
+    })
+  })
+  
+  
+  ##############################################################################
+  ### GENERATE CORR_RIR (LM) R CODE
+  ##############################################################################
+  
+  user_est_corr_rir_lm <- 
+    eventReactive(input$results_pg_corr_rir_lm, {
+      paste0(
+        "# install.packages('konfound')", "\n", 
+        "library(konfound)  # konfound R package version: ", 
+        packageVersion("konfound"), "\n", 
+        "pkonfound(est_eff = ", input$est_effect_corr_rir_lm_ee, 
+        ", std_err = ", input$std_error_corr_rir_lm_ee, 
+        ", n_obs = ", input$n_obs_corr_rir_lm_ee, 
+        ", n_covariates = ", input$n_covariates_corr_rir_lm_ee, ",", "\n\t",
+        "index = 'corr_RIR')"
+      )
+    })
+  
+  user_est_corr_rir_lm_default <- 
+    eventReactive(input$results_pg_corr_rir_lm, {
+      paste0(
+        "# install.packages('konfound')", "\n", 
+        "library(konfound)  # konfound R package version: ", packageVersion("konfound"), "\n", 
+        "# help(pkonfound)  # Check this help page for more details on default arguments\n", 
+        "pkonfound(est_eff = ", input$est_effect_corr_rir_lm_ee, 
+        ", std_err = ", input$std_error_corr_rir_lm_ee, 
+        ", n_obs = ", input$n_obs_corr_rir_lm_ee, 
+        ", n_covariates = ", input$n_covariates_corr_rir_lm_ee, ",", "\n\t",
+        "alpha = 0.05, tails = 2, nu = 0, index = 'corr_RIR')"
+      )
+    })
+  
+  
+  ##############################################################################
+  ### GENERATE CORR_RIR (LM) STATA CODE
+  ##############################################################################  
+  
+  s_user_est_corr_rir_lm <- 
+    eventReactive(input$results_pg_corr_rir_lm, {
+      paste0(
+        "ssc install konfound", "\n", 
+        "pkonfound ", 
+        input$est_effect_corr_rir_lm_ee, " ", 
+        input$std_error_corr_rir_lm_ee, " ", 
+        input$n_obs_corr_rir_lm_ee, " ", 
+        input$n_covariates_corr_rir_lm_ee, 
+        ", model_type(0) indx(corr_RIR)"
+      )
+    })
+  
+  s_user_est_corr_rir_lm_default <- 
+    eventReactive(input$results_pg_corr_rir_lm, {
+      paste0(
+        "ssc install konfound", "\n", 
+        "* help pkonfound // Check this help page for more details on default arguments", "\n", 
+        "pkonfound ", 
+        input$est_effect_corr_rir_lm_ee, " ", 
+        input$std_error_corr_rir_lm_ee, " ", 
+        input$n_obs_corr_rir_lm_ee, " ", 
+        input$n_covariates_corr_rir_lm_ee, 
+        ", sig(0.05) nu(0) onetail(0) model_type(0) indx(corr_RIR)"
+      )
+    })
+  
+  
+  
+  
+  
+  ################################################################################
+  ### GENERATE CORR_RIR RESULTS (GLM)
+  ### Correlation-Based Robustness of Inference to Replacement (Logistic Model)
+  ################################################################################
+  
+  df_corr_rir_glm <- 
+    eventReactive(input$results_pg_corr_rir_glm, 
+                  get_corr_rir_results(input, model_type = "glm"))
+  
+  
+  ##############################################################################
+  ### GENERATE PRINTED OUTPUT AND SHOW CORR_RIR (GLM) RESULTS
+  ##############################################################################
+  
+  observeEvent(input$results_pg_corr_rir_glm, {
+    
+    output$print_results1 <- renderText({
+      df_corr_rir_glm()$text
+    })
+    
+    output$fig_results <- renderPlot({
+      message <- df_corr_rir_glm()$plot_message
+      plot.new()
+      text(0.5, 0.5, message, cex = 1.5, col = "black", font = 1.8)
+    })
+    
+    output$print_results2 <- renderText({
+      paste(df_corr_rir_glm()$raw, collapse = "\n")
+    })
+  })
+  
+  
+  ##############################################################################
+  ### GENERATE CORR_RIR (GLM) R CODE
+  ##############################################################################
+  
+  user_est_corr_rir_glm <- 
+    eventReactive(input$results_pg_corr_rir_glm, {
+      paste0(
+        "# install.packages('konfound')", "\n", 
+        "library(konfound)  # konfound R package version: ", 
+        packageVersion("konfound"), "\n", 
+        "pkonfound(est_eff = ", input$est_effect_corr_rir_glm_ee, 
+        ", std_err = ", input$std_error_corr_rir_glm_ee, 
+        ", n_obs = ", input$n_obs_corr_rir_glm_ee, 
+        ", n_covariates = ", input$n_covariates_corr_rir_glm_ee, ",", "\n\t",
+        "index = 'corr_RIR', link = 'logit')"
+      )
+    })
+  
+  user_est_corr_rir_glm_default <- 
+    eventReactive(input$results_pg_corr_rir_glm, {
+      paste0(
+        "# install.packages('konfound')", "\n", 
+        "library(konfound)  # konfound R package version: ", packageVersion("konfound"), "\n", 
+        "# help(pkonfound)  # Check this help page for more details on default arguments\n", 
+        "pkonfound(est_eff = ", input$est_effect_corr_rir_glm_ee, 
+        ", std_err = ", input$std_error_corr_rir_glm_ee, 
+        ", n_obs = ", input$n_obs_corr_rir_glm_ee, 
+        ", n_covariates = ", input$n_covariates_corr_rir_glm_ee, ",", "\n\t",
+        "alpha = 0.05, tails = 2, nu = 0, index = 'corr_RIR', link = 'logit')"
+      )
+    })
+  
+  
+  ##############################################################################
+  ### GENERATE CORR_RIR (GLM) STATA CODE
+  ##############################################################################  
+  
+  s_user_est_corr_rir_glm <- 
+    eventReactive(input$results_pg_corr_rir_glm, {
+      paste0(
+        "ssc install konfound", "\n", 
+        "pkonfound ", 
+        input$est_effect_corr_rir_glm_ee, " ", 
+        input$std_error_corr_rir_glm_ee, " ", 
+        input$n_obs_corr_rir_glm_ee, " ", 
+        input$n_covariates_corr_rir_glm_ee, 
+        ", model_type(1) indx(corr_RIR)"
+      )
+    })
+  
+  s_user_est_corr_rir_glm_default <- 
+    eventReactive(input$results_pg_corr_rir_glm, {
+      paste0(
+        "ssc install konfound", "\n", 
+        "* help pkonfound // Check this help page for more details on default arguments", "\n", 
+        "pkonfound ", 
+        input$est_effect_corr_rir_glm_ee, " ", 
+        input$std_error_corr_rir_glm_ee, " ", 
+        input$n_obs_corr_rir_glm_ee, " ", 
+        input$n_covariates_corr_rir_glm_ee, 
+        ", sig(0.05) nu(0) onetail(0) model_type(1) indx(corr_RIR)"
+      )
+    })  
   
   
   
@@ -1139,13 +1333,16 @@ server <- function(input, output, session) {
         if(isTruthy(input$DataD == "2x2 table")){
           r_code <- user_est_2x2()
         }
-        if(isTruthy(input$DataD == "Logistic model")){
+        if(isTruthy(input$DataD == "Logistic model") && isTruthy(input$Analysis == "RIR")){
           if (input$Uncertainty_log == "EstEff") {
             r_code <- user_est_di()
           } else {
             # CI-based default
             r_code <- user_est_di_ci()
           }
+        }
+        if(isTruthy(input$DataD == "Logistic model") && isTruthy(input$Analysis == "corr_RIR")){
+          r_code <- user_est_corr_rir_glm()
         }
         if(is.null(input$DataD)){
           r_code <- print("")
@@ -1187,6 +1384,9 @@ server <- function(input, output, session) {
               r_code <- user_est_pse_ci()
             }
           }
+          if(isTruthy(input$AnalysisL == "corr_RIR")){
+            r_code <- user_est_corr_rir_lm()
+          }
         }
       }
       
@@ -1204,13 +1404,16 @@ server <- function(input, output, session) {
         if (isTruthy(input$DataD == "2x2 table")) {
           r_code_def <- user_est_2x2_default()
         }
-        if (isTruthy(input$DataD == "Logistic model")) {
+        if (isTruthy(input$DataD == "Logistic model") && isTruthy(input$Analysis == "RIR")) {
           if (input$Uncertainty_log == "EstEff") {
             r_code_def <- user_est_di_default()
           } else {
             # CI-based default
             r_code_def <- user_est_di_ci_default()
           }
+        }
+        if (isTruthy(input$DataD == "Logistic model") && isTruthy(input$Analysis == "corr_RIR")) {
+          r_code_def <- user_est_corr_rir_glm_default()
         }
       }
       
@@ -1242,6 +1445,9 @@ server <- function(input, output, session) {
               r_code_def <- user_est_pse_ci_default()
             }
           }
+          if (isTruthy(input$AnalysisL == "corr_RIR")) {
+            r_code_def <- user_est_corr_rir_lm_default()
+          }
         }
       }
       
@@ -1258,8 +1464,11 @@ server <- function(input, output, session) {
         if(input$DataD == "2x2 table"){
           stata_code <- s_user_est_2x2()
         }
-        if(input$DataD == "Logistic model"){
+        if(input$DataD == "Logistic model" && isTruthy(input$Analysis == "RIR")){
           stata_code <- s_user_est_di()
+        }
+        if(input$DataD == "Logistic model" && isTruthy(input$Analysis == "corr_RIR")){
+          stata_code <- s_user_est_corr_rir_glm()
         }
       }
       
@@ -1276,6 +1485,9 @@ server <- function(input, output, session) {
         if(input$AnalysisL == "PSE"){
           stata_code <- s_user_est_pse()
         }
+        if(input$AnalysisL == "corr_RIR"){
+          stata_code <- s_user_est_corr_rir_lm()
+        }
       }
       
       stata_code
@@ -1291,8 +1503,11 @@ server <- function(input, output, session) {
         if(input$DataD == "2x2 table"){
           stata_code_def <- s_user_est_2x2_default()
         }
-        if(input$DataD == "Logistic model"){
+        if(input$DataD == "Logistic model" && isTruthy(input$Analysis == "RIR")){
           stata_code_def <- s_user_est_di_default()
+        }
+        if(input$DataD == "Logistic model" && isTruthy(input$Analysis == "corr_RIR")){
+          stata_code_def <- s_user_est_corr_rir_glm_default()
         }
       }
       
@@ -1308,6 +1523,9 @@ server <- function(input, output, session) {
         }
         if(input$AnalysisL == "PSE"){
           stata_code_def <- s_user_est_pse_default()
+        }
+        if(input$AnalysisL == "corr_RIR"){
+          stata_code_def <- s_user_est_corr_rir_lm_default()
         }
       }
       

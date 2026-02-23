@@ -99,6 +99,27 @@ info_notes <-
       options = list(container = "body")
     ),
     
+    ############################################################################
+    corr_rir_info = list(
+      title = "More Information",
+      content = HTML(paste0(
+        "The Correlation-Based RIR converts the test statistic (t for linear models, z for logistic models) to a correlation scale and calculates the fraction of observations that would need to be replaced to nullify or sustain the inference. This approach supports both linear and logistic regression models using a unified framework."
+      )),
+      placement = "right",
+      trigger = "hover",
+      options = list(container = "body")
+    ),
+    
+    ############################################################################
+    corr_rir_di_info = list(
+      title = "More Information",
+      content = HTML(paste0(
+        "The Correlation-Based RIR converts the test statistic (t for linear models, z for logistic models) to a correlation scale and calculates the fraction of observations that would need to be replaced to nullify or sustain the inference. This approach supports both linear and logistic regression models using a unified framework."
+      )),
+      placement = "right",
+      trigger = "hover",
+      options = list(container = "body")
+    ),
     
     ############################################################################
     pse_info = list(

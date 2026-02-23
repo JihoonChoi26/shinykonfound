@@ -245,9 +245,13 @@ shinyUI(
                                                                       list(strong("RIR:"),
                                                                            "Generalized Robustness of Inference to Replacement/Fragility", 
                                                                            create_info_button("fragility_info", "")
+                                                                      ),
+                                                                      list(strong("Correlation-Based RIR:"),
+                                                                           "Correlation-Based Robustness of Inference to Replacement",
+                                                                           create_info_button("corr_rir_di_info", "")
                                                                       )
                                                                     ),
-                                                                    choiceValues = c("RIR"),
+                                                                    choiceValues = c("RIR", "corr_RIR"),
                                                                     selected = "RIR"
                                                        )
                                       ),
@@ -278,9 +282,13 @@ shinyUI(
                                                                       list(strong("RIR:"), 
                                                                            "Generalized Robustness of Inference to Replacement", 
                                                                            create_info_button("rir_info", "")
+                                                                      ),
+                                                                      list(strong("Correlation-Based RIR:"),
+                                                                           "Correlation-Based Robustness of Inference to Replacement",
+                                                                           create_info_button("corr_rir_info", "")
                                                                       )
                                                                     ),
-                                                                    choiceValues = c("SUBHEADING1", "IT", "PSE", "COP", "SUBHEADING2", "RIR"),
+                                                                    choiceValues = c("SUBHEADING1", "IT", "PSE", "COP", "SUBHEADING2", "RIR", "corr_RIR"),
                                                                     selected = character(0)  # No default radio button selected
                                                        )
                                       )
@@ -671,8 +679,43 @@ shinyUI(
                                                                         
                                                        )
                                       ),
+                                      
                                                                         
-                                                                        
+                                      ################################################################################
+                                      ### Conditions for Correlation-Based RIR (LM / Continuous)
+                                      ################################################################################
+                                      
+                                      conditionalPanel(condition = "input.AnalysisL == 'corr_RIR' && input.Outcome == 'Continuous'",
+                                                       style = "display: none;",
+                                                       div(class = "label-style", "Enter these values (Note that decimals must be denoted with a period, e.g., 2.1):"),
+                                                       
+                                                       numericInput("est_effect_corr_rir_lm_ee", 
+                                                                    list("Estimated Effect", 
+                                                                         create_info_button("unstd_beta_info", "")
+                                                                    ), 
+                                                                    2, step = .1),
+                                                       numericInput("std_error_corr_rir_lm_ee", 
+                                                                    list("Standard Error",
+                                                                         create_info_button("std_error_info", "")
+                                                                    ),
+                                                                    .4, step = "any"),
+                                                       numericInput("n_obs_corr_rir_lm_ee", 
+                                                                    list("Number of Observations", 
+                                                                         create_info_button("n_obs_ee_info", "")
+                                                                    ), 
+                                                                    100, step = 1),
+                                                       numericInput("n_covariates_corr_rir_lm_ee", 
+                                                                    list("Number of Covariates", 
+                                                                         create_info_button("n_covariates_ee_info", "")
+                                                                    ), 
+                                                                    3, step = 1),
+                                                       
+                                                       column(12,
+                                                              actionButton("results_pg_corr_rir_lm", 
+                                                                           div(icon("play", lib = "font-awesome"), 
+                                                                               " Run")),
+                                                              align = "center")
+                                      ),                                                                        
                                                                         
                                                                         
                                       
@@ -680,7 +723,7 @@ shinyUI(
                                       ### Conditions for Logistic Model
                                       ################################################################################
                                       
-                                      conditionalPanel(condition = "input.DataD == 'Logistic model' && input.Outcome == 'Dichotomous'",
+                                      conditionalPanel(condition = "input.DataD == 'Logistic model' && input.Outcome == 'Dichotomous' && input.Analysis == 'RIR'",
                                                        style = "display: none;",
                                                        
                                                        
@@ -772,7 +815,42 @@ shinyUI(
                                                        )
                                       ),
                                       
-
+                                      
+                                      ################################################################################
+                                      ### Conditions for Correlation-Based RIR (GLM / Logistic)
+                                      ################################################################################
+                                      
+                                      conditionalPanel(condition = "input.DataD == 'Logistic model' && input.Outcome == 'Dichotomous' && input.Analysis == 'corr_RIR'",
+                                                       style = "display: none;",
+                                                       div(class = "label-style", "Enter these values (Note that decimals must be denoted with a period, e.g., 2.1):"),
+                                                       
+                                                       numericInput("est_effect_corr_rir_glm_ee", 
+                                                                    list("Estimated Effect (Log Odds)", 
+                                                                         create_info_button("unstd_beta_log_ee_info", "")
+                                                                    ), 
+                                                                    -0.2, step = .1),
+                                                       numericInput("std_error_corr_rir_glm_ee", 
+                                                                    list("Standard Error (of the Log Odds)", 
+                                                                         create_info_button("std_error_log_ee_info", "")
+                                                                    ), 
+                                                                    0.103, step = "any"),
+                                                       numericInput("n_obs_corr_rir_glm_ee", 
+                                                                    list("Number of Observations", 
+                                                                         create_info_button("n_obs_log_ee_info", "")
+                                                                    ), 
+                                                                    20888, step = 1),
+                                                       numericInput("n_covariates_corr_rir_glm_ee", 
+                                                                    list("Number of Covariates", 
+                                                                         create_info_button("n_covariates_log_ee_info", "")
+                                                                    ), 
+                                                                    3, step = 1),
+                                                       
+                                                       column(12,
+                                                              actionButton("results_pg_corr_rir_glm", 
+                                                                           div(icon("play", lib = "font-awesome"), 
+                                                                               " Run")),
+                                                              align = "center")
+                                      ),
                                                                             
                                       
                                       
